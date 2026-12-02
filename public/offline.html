@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#047857" />
+  <title>Sin conexión | Ruta Esmeralda</title>
+  <style>
+    :root {
+      --bg: #ecfdf5;
+      --card: #ffffff;
+      --text: #064e3b;
+      --muted: #3f6b5c;
+      --brand: #047857;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #022c22;
+        --card: #064e3b;
+        --text: #d1fae5;
+        --muted: #a7d7c5;
+        --brand: #34d399;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      max-width: 26rem;
+      text-align: center;
+      background: var(--card);
+      padding: 2rem 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    p { margin: 0 0 1.25rem; color: var(--muted); line-height: 1.5; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: #ffffff;
+      background: #047857;
+      border: 0;
+      border-radius: 0.6rem;
+      padding: 0.7rem 1.4rem;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">📡</div>
+    <h1>Sin conexión</h1>
+    <p>
+      No pudimos cargar esta página. Revisa tu internet y vuelve a intentarlo;
+      las páginas que ya visitaste siguen disponibles.
+    </p>
+    <button type="button" onclick="location.reload()">Reintentar</button>
+  </main>
+  <script>
+    // Si regresa la conexión, recarga automáticamente
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>

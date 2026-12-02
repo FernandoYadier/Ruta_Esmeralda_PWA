@@ -4,7 +4,8 @@ export default function manifest() {
   return {
     name: "Ruta Esmeralda",
     short_name: "Ruta Esmeralda",
-    description: "Descubre Villahermosa y Tabasco con recorridos personalizados.",
+    description:
+      "Descubre Villahermosa y Tabasco con recorridos personalizados.",
     id: "/",
     start_url: "/",
     scope: "/",
@@ -14,9 +15,24 @@ export default function manifest() {
     background_color: "#eefaf3",
     theme_color: "#1a4835",
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "logo/logo-icono.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "logo/logo-completo.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "logo/logo-icono.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
   };
 }
