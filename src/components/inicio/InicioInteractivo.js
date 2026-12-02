@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Mapa from "@/components/mapa/Mapa";
 import TarjetaLugar from "@/components/lugares/TarjetaLugar";
+import { useTramosReales } from "@/components/recorridos/useTramosReales";
 import { estiloCategoria } from "@/lib/categorias-estilo";
 import { DURACIONES, generarRecorridoParaPersona, urlPlaneador } from "@/lib/recorridos";
 
@@ -45,6 +46,10 @@ export default function InicioInteractivo({ lugares, categorias, favoritosIds = 
 
   const paradas = recorrido?.paradas ?? [];
   const rutaEnMapa = paradas.map((p) => p.lugar);
+
+  // Kilómetros reales por carretera; mientras llegan (o sin internet) se muestra la distancia en línea recta.
+  const tramos = useTramosReales(rutaEnMapa);
+  const kmPorCarretera = tramos ? Math.round(tramos.reduce((suma, t) => suma + t.km, 0) * 10) / 10 : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
@@ -120,7 +125,10 @@ export default function InicioInteractivo({ lugares, categorias, favoritosIds = 
                 <p className="mt-1 text-sm text-gray-600">
                   {paradas.length} {paradas.length === 1 ? "parada" : "paradas"}
                   {recorrido.dias > 1 && ` en ${recorrido.dias} días`}
-                  {paradas.length > 1 && ` · unos ${recorrido.distanciaKm} km en línea recta`}
+                  {paradas.length > 1 &&
+                    (kmPorCarretera !== null
+                      ? ` · unos ${kmPorCarretera} km por carretera`
+                      : ` · unos ${recorrido.distanciaKm} km en línea recta`)}
                 </p>
                 <div className="mt-3">
                   <Button href={urlPlaneador(recorrido.parametros)} variante="secundario">

@@ -3,8 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Mapa from "@/components/mapa/Mapa";
 import EliminarRecorrido from "@/components/recorridos/EliminarRecorrido";
-import ItinerarioDias from "@/components/recorridos/ItinerarioDias";
-import { armarDias, formatoDuracion } from "@/lib/recorridos";
+import { ItinerarioRecorrido, ResumenRecorrido } from "@/components/recorridos/RecorridoGuardado";
+import { armarDias } from "@/lib/recorridos";
 import { getCategorias } from "@/services/categorias";
 import { getRecorrido } from "@/services/recorridos";
 import { getSesion } from "@/services/sesion";
@@ -42,11 +42,7 @@ export default async function RecorridoPage({ params }) {
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-esmeralda-900 sm:text-3xl">{recorrido.titulo}</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            {plan.totalParadas} {plan.totalParadas === 1 ? "parada" : "paradas"} · {plan.dias.length}{" "}
-            {plan.dias.length === 1 ? "día" : "días"}
-            {plan.totalParadas > 0 && ` · ≈ ${formatoDuracion(plan.totalMin)} entre visitas y traslados`}
-          </p>
+          <ResumenRecorrido items={recorrido.items} />
           {recorrido.paradasOmitidas > 0 && (
             <p className="mt-1 text-xs text-amber-700">
               {recorrido.paradasOmitidas}{" "}
@@ -60,7 +56,7 @@ export default async function RecorridoPage({ params }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div className="min-w-0">
           {plan.totalParadas > 0 ? (
-            <ItinerarioDias plan={plan} categoriaPorId={categoriaPorId} />
+            <ItinerarioRecorrido items={recorrido.items} categoriaPorId={categoriaPorId} />
           ) : (
             <p className="rounded-2xl bg-esmeralda-50 p-5 text-sm text-gray-700 ring-1 ring-esmeralda-100">
               Este recorrido no tiene lugares disponibles.

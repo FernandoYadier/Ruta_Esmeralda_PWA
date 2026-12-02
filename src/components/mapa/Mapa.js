@@ -3,6 +3,10 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { estiloCategoria } from "@/lib/categorias-estilo";
+import { obtenerRutaPorCalles } from "@/lib/ruteo";
+
+// Estilo de la línea del recorrido (el mismo para el trazo por calles y para el respaldo en línea recta).
+const ESTILO_RUTA = { color: "#1a4835", weight: 4, opacity: 0.85, dashArray: "8 8" };
 
 // Centro de Villahermosa, Tabasco.
 const CENTRO = [17.9892, -92.9475];
@@ -129,16 +133,30 @@ export default function Mapa({
       if (!hayRuta || numero) puntos.push([lugar.latitud, lugar.longitud]);
     }
 
+    // Si el efecto se vuelve a ejecutar (o el mapa se destruye) antes de que llegue el trazo,
+    // este aviso evita dibujar una ruta vieja.
+    let cancelado = false;
+
     if (hayRuta) {
       const camino = ruta
         .filter((l) => Number.isFinite(l.latitud) && Number.isFinite(l.longitud))
         .map((l) => [l.latitud, l.longitud]);
-      L.polyline(camino, { color: "#1a4835", weight: 4, opacity: 0.85, dashArray: "8 8" }).addTo(capa);
+
+      // Se pide el trazo que sigue calles y carreteras. Si no se puede obtener (sin internet,
+      // servicio caído), se dibuja la línea recta entre paradas para que la ruta nunca desaparezca.
+      obtenerRutaPorCalles(camino).then((trazo) => {
+        if (cancelado) return;
+        L.polyline(trazo ?? camino, ESTILO_RUTA).addTo(capa);
+      });
     }
 
     if (puntos.length > 1) mapa.fitBounds(puntos, { padding: [40, 40], maxZoom: 15 });
     else if (puntos.length === 1) mapa.setView(puntos[0], 15);
     else mapa.setView(CENTRO, 12);
+
+    return () => {
+      cancelado = true;
+    };
   }, [listo, lugares, categorias, ruta]);
 
   const enLeyenda = categorias.filter((c) => lugares.some((l) => l.categoria_id === c.id));

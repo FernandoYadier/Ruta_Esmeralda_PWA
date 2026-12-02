@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Save, Sparkles } from "lucide-react";
 import Mapa from "@/components/mapa/Mapa";
 import ItinerarioDias from "@/components/recorridos/ItinerarioDias";
+import { useTramosReales } from "@/components/recorridos/useTramosReales";
 import Button from "@/components/ui/Button";
 import { estiloCategoria } from "@/lib/categorias-estilo";
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +18,7 @@ import {
   itemsDesdeLugares,
   minutosVisita,
   moverItem,
+  notaTraslados,
   quitarItem,
 } from "@/lib/recorridos";
 
@@ -40,7 +42,9 @@ export default function PlaneadorRuta({ lugares, categorias, inicial, haySesion 
   const [guardado, setGuardado] = useState(null); // { id } cuando se acaba de guardar
   const [estado, setEstado] = useState({ guardando: false, error: "" });
 
-  const plan = armarDias(items, { porDia: DURACIONES[duracion].porDia });
+  // Traslados reales por carretera (null mientras llegan o si no hay internet: entonces se estiman).
+  const tramos = useTramosReales(items.map((i) => i.lugar));
+  const plan = armarDias(items, { porDia: DURACIONES[duracion].porDia, tramos });
   const disponibles = lugares
     .filter((l) => !items.some((i) => i.lugar.id === l.id))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
@@ -159,9 +163,7 @@ export default function PlaneadorRuta({ lugares, categorias, inicial, haySesion 
                 {plan.dias.length === 1 ? "día" : "días"} · ≈ {formatoDuracion(plan.totalMin)} entre visitas y traslados
                 {plan.totalKm > 0 && ` · unos ${plan.totalKm} km`}
               </p>
-              <p className="mt-0.5 text-xs text-gray-500">
-                Los tiempos y distancias son aproximados (traslados en línea recta, a velocidad de ciudad).
-              </p>
+              <p className="mt-0.5 text-xs text-gray-500">{notaTraslados(plan)}</p>
               <div className="mt-4">
                 <ItinerarioDias
                   plan={plan}

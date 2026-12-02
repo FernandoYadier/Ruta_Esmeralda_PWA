@@ -147,8 +147,17 @@ export function formatoDuracion(minutos) {
 // Reparte los items en días y calcula tiempos y traslados.
 //   - Si los items traen "dia" (recorrido guardado) se respeta.
 //   - Si no, se reparten de "porDia" en "porDia".
-// Devuelve { dias: [{ dia, paradas: [{ ...item, indice, trasladoDesdeAnterior }], minutos, km }], totalMin, totalKm, totalParadas }
-export function armarDias(items, { porDia = 5 } = {}) {
+//   - "tramos" (opcional) son los traslados reales por carretera: [{ km, min }, ...], donde tramos[k]
+//     une items[k] con items[k + 1] (los entrega ruteo.js). Donde falte un tramo real se usa la estimación.
+// Devuelve { dias: [{ dia, paradas: [{ ...item, indice, trasladoDesdeAnterior }], minutos, km }],
+//            totalMin, totalKm, totalParadas, todoPorCarretera }
+// "todoPorCarretera" es true solo si TODOS los traslados salieron de tramos reales.
+export function armarDias(items, { porDia = 5, tramos = null } = {}) {
+  // Si los tramos no corresponden a esta lista de items (p. ej. quedaron de antes de un cambio), se ignoran.
+  const tramosValidos = Array.isArray(tramos) && tramos.length === items.length - 1 ? tramos : null;
+  let trasladosReales = 0;
+  let trasladosEstimados = 0;
+
   const porNumero = new Map();
   items.forEach((item, indice) => {
     const dia = item.dia ?? Math.floor(indice / porDia) + 1;
@@ -162,7 +171,19 @@ export function armarDias(items, { porDia = 5 } = {}) {
       let minutos = 0;
       let km = 0;
       const conTraslado = paradas.map((parada, i) => {
-        const t = i > 0 ? traslado(paradas[i - 1].lugar, parada.lugar) : null;
+        let t = null;
+        if (i > 0) {
+          const anterior = paradas[i - 1];
+          // El tramo real solo sirve si las dos paradas eran vecinas en la lista original.
+          const real = anterior.indice === parada.indice - 1 ? tramosValidos?.[parada.indice - 1] : null;
+          if (real) {
+            t = { km: real.km, min: real.min, real: true };
+            trasladosReales += 1;
+          } else {
+            t = { ...traslado(anterior.lugar, parada.lugar), real: false };
+            trasladosEstimados += 1;
+          }
+        }
         minutos += parada.minutos + (t?.min ?? 0);
         km += t?.km ?? 0;
         return { ...parada, trasladoDesdeAnterior: t };
@@ -175,7 +196,15 @@ export function armarDias(items, { porDia = 5 } = {}) {
     totalMin: dias.reduce((suma, d) => suma + d.minutos, 0),
     totalKm: Math.round(dias.reduce((suma, d) => suma + d.km, 0) * 10) / 10,
     totalParadas: items.length,
+    todoPorCarretera: trasladosReales > 0 && trasladosEstimados === 0,
   };
+}
+
+// Aclaración que se muestra bajo los totales, según de dónde salieron los traslados.
+export function notaTraslados(plan) {
+  return plan.todoPorCarretera
+    ? "Tiempos y distancias por carretera, sin considerar tráfico ni cierres."
+    : "Tiempos y distancias aproximados (traslados en línea recta, a velocidad de ciudad).";
 }
 
 // Mueve el item de la posición "indice" hacia arriba (-1) o abajo (+1). No hace nada si se sale de la lista.
